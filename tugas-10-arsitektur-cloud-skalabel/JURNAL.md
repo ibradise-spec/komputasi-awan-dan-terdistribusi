@@ -10,7 +10,18 @@ Bukti: [Setup Nginx dan round-robin](bukti/setup_nginx_round_robin.png).
 Catatan pemeriksaan repository: ditemukan kesalahan pada deklarasi `body` di `app/app.py` (`body:` seharusnya `body =`). Perbaikan diperlukan agar versi yang tersimpan di repository dapat dijalankan ulang. Hasil pengujian terdahulu berasal dari screenshot kelompok.
 
 ## Hasil Load Test Horizontal (3 instance)
-- Distribusi request per instance: ...
+Pengujian menggunakan `load_test.py` dilakukan dengan 300 request dan concurrency 30 melalui Nginx di `http://localhost:8080/`.
+
+| Instance | Jumlah request | Persentase |
+|---|---:|---:|
+| app1 | 100 | 33,33% |
+| app2 | 100 | 33,33% |
+| app3 | 100 | 33,33% |
+| Total | 300 | 100% |
+
+Seluruh request berhasil ditangani tanpa error dengan waktu total eksekusi 0,82 detik. Distribusi yang merata menunjukkan bahwa request tidak hanya ditangani oleh satu instance aplikasi.
+
+Bukti: [Load test horizontal](bukti/Screenshot%202026-12-01%20132803.png).
 
 ## Hasil Setelah Scale-up (4 instance)
 - Distribusi request per instance: ...
