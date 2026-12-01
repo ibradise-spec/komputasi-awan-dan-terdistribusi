@@ -33,7 +33,7 @@ Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load 
 
 1. Bukti distribusi beban (angka request per instance) dari load test horizontal.
 2. Perbandingan hasil **Horizontal Scaling (3-4 instance kecil)** vs **Vertical Scaling (1 instance besar)** — mana yang lebih tangguh untuk skenario *thundering herd* seperti TicketGo, dan kenapa.
-3. Keterbatasan Simulasi vs Auto-Scaling Cloud Nyata
+3. **Keterbatasan Simulasi vs Auto-Scaling Cloud Nyata**
 
 Simulasi Docker Compose pada tugas ini masih bersifat manual dan statis. Untuk menambah kapasitas (misalnya menambah app4), pengelola harus mengedit file docker-compose.yml dan nginx/nginx.conf secara manual lalu me-restart container. Begitu pula saat trafik sudah sepi atau jika ada instance yang mati, tidak ada mekanisme yang otomatis mengurangi maupun menghidupkan ulang instance. Dalam kasus nyata seperti thundering herd TicketGo (1 juta pengguna dalam 1 menit), proses manual jelas terlalu lambat dan sistem akan keburu tumbang sebelum admin sempat bertindak.
 
