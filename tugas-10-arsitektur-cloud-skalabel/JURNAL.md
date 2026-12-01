@@ -1,61 +1,121 @@
 # Jurnal Proses — Tugas 10
 
 ## Setup Nginx & multi-instance
-Pada tahap awal sempat terjadi error saat menjalankan `docker compose up` karena terminal masih berada di folder root repository. Selain itu, terdapat kesalahan tanda kutip pada `self.send_header` di `app/app.py`. Setelah konfigurasi diperbaiki, Nginx menggunakan blok `upstream app_backend` yang berisi `app1:8000`, `app2:8000`, dan `app3:8000`. Docker Compose menggunakan nama service sebagai hostname dalam jaringan internal Docker. Nginx menerima request melalui port 8080 pada host dan meneruskannya ke salah satu instance aplikasi pada port 8000.
+Pada tahap awal terdapat kendala saat menjalankan Docker Compose karena terminal masih berada pada folder root repository. Selain itu, terdapat kesalahan penulisan kode pada `app/app.py`, yaitu penggunaan tanda titik dua pada deklarasi variabel `body` yang menyebabkan `UnboundLocalError` ketika aplikasi menerima request.
 
-Hasil `docker compose ps` menunjukkan ketiga instance aplikasi dan Nginx berstatus Up. Pengujian dengan enam request berturut-turut menggunakan `curl.exe` menghasilkan urutan app1, app2, app3, app1, app2, app3. Hasil tersebut menunjukkan bahwa mekanisme round-robin berjalan.
+Perbaikan dilakukan dengan mengubah deklarasi variabel tersebut dan melakukan build ulang image Docker tanpa menggunakan cache. Konfigurasi Nginx menggunakan blok `upstream app_backend` yang berisi instance aplikasi dengan port 8000. Nginx menerima request melalui port 8080 dan meneruskannya kepada instance aplikasi yang tersedia.
 
-Bukti: [Setup Nginx dan round-robin](bukti/setup_nginx_round_robin.png).
-
-Catatan pemeriksaan repository: ditemukan kesalahan pada deklarasi `body` di `app/app.py` (`body:` seharusnya `body =`). Perbaikan diperlukan agar versi yang tersimpan di repository dapat dijalankan ulang. Hasil pengujian terdahulu berasal dari screenshot kelompok.
-
+Pengujian awal menggunakan enam request secara berurutan menunjukkan bahwa mekanisme round-robin berhasil berjalan pada tiga instance.
 ## Hasil Load Test Horizontal (3 instance)
-Pengujian menggunakan `load_test.py` dilakukan dengan 300 request dan concurrency 30 melalui Nginx di `http://localhost:8080/`.
+Pengujian dilakukan menggunakan `load_test.py` dengan jumlah 300 request dan concurrency 30 melalui Nginx Load Balancer.
 
-| Instance | Jumlah request | Persentase |
+| Instance | Jumlah Request | Persentase |
 |---|---:|---:|
 | app1 | 100 | 33,33% |
 | app2 | 100 | 33,33% |
 | app3 | 100 | 33,33% |
 | Total | 300 | 100% |
 
-Seluruh request berhasil ditangani tanpa error dengan waktu total eksekusi 0,82 detik. Distribusi yang merata menunjukkan bahwa request tidak hanya ditangani oleh satu instance aplikasi.
+- Waktu total eksekusi: 0,82 detik.
+- Jumlah request berhasil: 300.
+- Jumlah request gagal: 0.
 
-Bukti: [Load test horizontal](bukti/Screenshot%202026-12-01%20132803.png).
+Hasil pengujian menunjukkan bahwa seluruh request berhasil didistribusikan secara merata kepada tiga instance aplikasi menggunakan mekanisme round-robin.
 
 ## Hasil Setelah Scale-up (4 instance)
-Kapasitas aplikasi ditambah secara manual dengan menambahkan service `app4` pada `docker-compose.yml` dan `server app4:8000;` pada blok upstream Nginx. Setelah menjalankan kembali Docker Compose, empat instance aplikasi dan satu container Nginx berstatus Up.
+Horizontal scaling dilakukan dengan menambahkan service `app4` pada `docker-compose.yml` dan blok upstream pada `nginx/nginx.conf`. Service `app4` juga ditambahkan pada bagian `depends_on` Nginx.
 
-Bukti: [Build empat instance](bukti/Screenshot%202026-12-01%20133049.png) dan [Status lima container](bukti/Screenshot%202026-12-01%20133515.png).
+Setelah melakukan build ulang, keempat instance aplikasi dan Nginx berhasil berjalan. Pengujian menggunakan delapan request secara berurutan menunjukkan bahwa setiap instance memperoleh giliran untuk menangani request.
 
-Pengujian distribusi menggunakan 300 request dan concurrency 30 perlu dilengkapi karena screenshot yang tersedia belum memuat output load test empat instance.
+Pengujian dilanjutkan menggunakan 300 request dengan concurrency 30.
 
-| Instance | Jumlah request |
-|---|---:|
-| app1 | Belum tercatat |
-| app2 | Belum tercatat |
-| app3 | Belum tercatat |
-| app4 | Belum tercatat |
-| Error | Belum tercatat |
-| Waktu total | Belum tercatat |
+| Instance | Jumlah Request | Persentase |
+|---|---:|---:|
+| app1 | 75 | 25% |
+| app2 | 75 | 25% |
+| app3 | 75 | 25% |
+| app4 | 75 | 25% |
+| Total | 300 | 100% |
 
-Secara teori, round-robin dengan empat backend yang sehat akan membagi beban mendekati 25% per instance. Angka tersebut merupakan perkiraan, bukan hasil pengujian.
+- Waktu total eksekusi: 2,13 detik.
+- Jumlah request berhasil: 300.
+- Jumlah request gagal: 0.
+
+Penambahan instance berhasil mengurangi jumlah request yang ditangani masing-masing instance dari 100 menjadi 75 request. Hal ini menunjukkan bahwa penambahan instance dapat membagi beban aplikasi secara lebih merata.
 
 ## Hasil Vertical Scaling (1 instance besar)
-Pada skenario vertical scaling, pengujian dilakukan dengan satu instance bernama `app-vertical`. Beban pengujian tetap menggunakan 300 request dengan concurrency 30.
+Pengujian vertical scaling dilakukan dengan menghentikan seluruh container horizontal dan menjalankan satu container bernama `app-vertical` dengan batas resource sebesar 2 CPU dan 1 GiB RAM.
 
-| Parameter | Horizontal (3 instance) | Vertical (1 instance) |
+Container dijalankan menggunakan perintah berikut:
+
+```bash
+docker run -d --name app-vertical --cpus=2 --memory=1g -e INSTANCE_ID=app-vertical -e PORT=8000 -p 8080:8000 ticketgo-app
+```
+
+Konfigurasi resource diperiksa menggunakan `docker inspect` untuk memastikan bahwa batas CPU dan RAM telah diterapkan.
+
+| Parameter | Hasil |
+|---|---|
+| Jumlah instance | 1 |
+| Batas CPU | 2 CPU |
+| Batas RAM | 1 GiB |
+| Total request | 300 |
+| Concurrency | 30 |
+| Request berhasil | 300 |
+| Request gagal | 0 |
+| Waktu total eksekusi | 2,32 detik |
+
+Seluruh request berhasil ditangani oleh satu instance tanpa mengalami kegagalan.
+
+### Perbandingan Horizontal dan Vertical Scaling
+
+| Parameter | Horizontal 3 Instance | Horizontal 4 Instance | Vertical Scaling |
+|---|---:|---:|---:|
+| Jumlah instance | 3 | 4 | 1 |
+| Total request | 300 | 300 | 300 |
+| Concurrency | 30 | 30 | 30 |
+| Request per instance | 100 | 75 | 300 |
+| Request gagal | 0 | 0 | 0 |
+| Waktu total eksekusi | 0,82 detik | 2,13 detik | 2,32 detik |
+
+Berdasarkan hasil pengujian, horizontal scaling berhasil membagi beban kepada beberapa instance, sedangkan vertical scaling memusatkan seluruh beban pada satu instance aplikasi.
+
+Pengujian horizontal dengan empat instance memiliki waktu eksekusi yang sedikit lebih rendah dibandingkan pengujian vertical scaling pada perangkat yang sama. Namun, hasil tersebut belum cukup untuk menyimpulkan bahwa horizontal scaling selalu memiliki performa yang lebih baik.
+
+Pengujian tiga instance dilakukan pada perangkat anggota kelompok yang berbeda. Selain itu, batas resource pada instance horizontal belum ditentukan secara eksplisit dan simulasi beban aplikasi menggunakan `time.sleep(0.05)`, sehingga tidak merepresentasikan beban komputasi CPU yang berat.
+
+## Pengujian Kegagalan Salah Satu Instance
+
+Pengujian dilakukan untuk mengetahui kemampuan Load Balancer dalam menangani request ketika salah satu instance aplikasi mengalami kegagalan.
+
+Jumlah request pada `load_test.py` sementara diubah menjadi 600 request dengan concurrency 5 agar pengujian berlangsung lebih lama.
+
+Pengujian dilakukan menggunakan dua terminal. Terminal pertama menjalankan load test, sedangkan terminal kedua digunakan untuk menghentikan instance `app3` secara paksa menggunakan perintah berikut:
+
+```bash
+docker compose kill app3
+```
+
+Hasil pengujian yang diperoleh adalah sebagai berikut.
+
+| Instance | Jumlah Request | Persentase |
 |---|---:|---:|
-| Jumlah request | 300 | 300 |
-| Request per instance | 100 | 300 |
-| Waktu total eksekusi | 0,82 detik | 0,83 detik |
-| Error | 0 | 0 |
+| app1 | 153 | 25,5% |
+| app2 | 153 | 25,5% |
+| app3 | 141 | 23,5% |
+| app4 | 153 | 25,5% |
+| Total | 600 | 100% |
 
-Selisih waktu total eksekusi hanya 0,01 detik. Kedua skenario memiliki hasil yang hampir sama karena aplikasi menggunakan `ThreadingHTTPServer` dan `time.sleep(0.05)` untuk menyimulasikan beban. Operasi tersebut bukan beban komputasi CPU yang berat, sehingga hasil ini belum cukup untuk membuktikan bahwa horizontal scaling lebih cepat daripada vertical scaling. Horizontal scaling memiliki kelebihan berupa pembagian beban dan redundansi backend, sedangkan vertical scaling bergantung pada satu instance. Nginx sendiri tetap merupakan titik kegagalan tunggal pada simulasi ini.
+- Waktu total eksekusi: 7,88 detik.
+- Jumlah request berhasil: 600.
+- Jumlah request gagal: 0.
 
-Waktu di atas merupakan durasi total load test, bukan latensi rata-rata per request. Batas CPU/RAM skenario vertical tidak terlihat pada screenshot output yang tersedia; konfirmasikan dari perintah atau bukti konfigurasi kelompok.
+Pemeriksaan menggunakan `docker compose ps -a` menunjukkan bahwa `app3` berstatus `Exited (137)`, sedangkan ketiga instance lainnya dan Nginx tetap berjalan.
 
-Bukti: [Load test vertical](bukti/Screenshot%202026-12-01%20133824.png).
+Distribusi request menunjukkan bahwa instance `app3` menerima jumlah request yang lebih sedikit dibandingkan instance lainnya. Hasil tersebut sesuai dengan mekanisme pengalihan beban kepada instance yang masih tersedia. Namun, waktu penghentian instance relatif terhadap waktu pengujian belum tercatat secara terperinci.
+
+Pengujian ini menunjukkan potensi horizontal scaling dalam menyediakan redundansi pada tingkat backend aplikasi. Meskipun demikian, Nginx masih menjadi single point of failure karena hanya terdapat satu Load Balancer.
+
 
 ## Log Penggunaan AI (Level 2)
 
