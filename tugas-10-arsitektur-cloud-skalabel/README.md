@@ -33,7 +33,16 @@ Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load 
 
 1. Bukti distribusi beban (angka request per instance) dari load test horizontal.
 2. Perbandingan hasil **Horizontal Scaling (3-4 instance kecil)** vs **Vertical Scaling (1 instance besar)** — mana yang lebih tangguh untuk skenario *thundering herd* seperti TicketGo, dan kenapa.
-3. Jelaskan **keterbatasan simulasi ini** dibanding *auto-scaling* cloud sungguhan (mis. AWS Auto Scaling Group): di sini kalian menambah instance **manual**, sedangkan cloud asli menambah/mengurangi instance **otomatis berdasarkan metrik** (CPU, jumlah request) tanpa campur tangan manusia. Jelaskan komponen apa yang dibutuhkan agar proses manual kalian bisa jadi otomatis (mis. metric collector + auto-scaler + health check).
+3. Keterbatasan Simulasi vs Auto-Scaling Cloud Nyata
+
+Simulasi Docker Compose pada tugas ini masih bersifat manual dan statis. Untuk menambah kapasitas (misalnya menambah app4), pengelola harus mengedit file docker-compose.yml dan nginx/nginx.conf secara manual lalu me-restart container. Begitu pula saat trafik sudah sepi atau jika ada instance yang mati, tidak ada mekanisme yang otomatis mengurangi maupun menghidupkan ulang instance. Dalam kasus nyata seperti thundering herd TicketGo (1 juta pengguna dalam 1 menit), proses manual jelas terlalu lambat dan sistem akan keburu tumbang sebelum admin sempat bertindak.
+
+Berbeda dengan auto-scaling di cloud sungguhan (seperti AWS Auto Scaling Group atau Kubernetes HPA), penambahan (scale-out) maupun pengurangan (scale-in) instance berjalan otomatis berdasarkan kondisi beban aktual. Agar simulasi manual ini dapat bekerja secara otomatis seperti di cloud, dibutuhkan empat komponen tambahan utama:
+
+1. Metric Collector & Monitoring (misalnya Prometheus/CloudWatch) untuk memantau metrik CPU, memori, atau jumlah request per second (RPS) secara real-time.
+2. Auto-Scaler / Scaling Policy Engine untuk mengambil keputusan otomatis kapan instance harus ditambah atau dikurangi saat metrik melewati ambang batas (threshold).
+3. Active Health Check untuk mendeteksi secara berkala apakah instance masih sehat, dan otomatis mengeluarkan atau mengganti instance yang crash.
+4. Dynamic Service Discovery / Dynamic Upstream agar Load Balancer otomatis mengetahui dan mendaftarkan alamat IP instance baru yang baru dibuat tanpa perlu mengedit konfigurasi Nginx secara manual.
 
 ## Struktur Submission
 
