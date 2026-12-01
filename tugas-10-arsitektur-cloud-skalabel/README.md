@@ -37,7 +37,6 @@ Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load 
 Simulasi Docker Compose pada tugas ini masih bersifat manual dan statis. Untuk menambah kapasitas (misalnya menambah app4), pengelola harus mengedit file docker-compose.yml dan nginx/nginx.conf secara manual lalu me-restart container. Begitu pula saat trafik sudah sepi atau jika ada instance yang mati, tidak ada mekanisme yang otomatis mengurangi maupun menghidupkan ulang instance. Dalam kasus nyata seperti thundering herd TicketGo (1 juta pengguna dalam 1 menit), proses manual jelas terlalu lambat dan sistem akan keburu tumbang sebelum admin sempat bertindak.
 
 Berbeda dengan auto-scaling di cloud sungguhan (seperti AWS Auto Scaling Group atau Kubernetes HPA), penambahan (scale-out) maupun pengurangan (scale-in) instance berjalan otomatis berdasarkan kondisi beban aktual. Agar simulasi manual ini dapat bekerja secara otomatis seperti di cloud, dibutuhkan empat komponen tambahan utama:
-
 1. Metric Collector & Monitoring (misalnya Prometheus/CloudWatch) untuk memantau metrik CPU, memori, atau jumlah request per second (RPS) secara real-time.
 2. Auto-Scaler / Scaling Policy Engine untuk mengambil keputusan otomatis kapan instance harus ditambah atau dikurangi saat metrik melewati ambang batas (threshold).
 3. Active Health Check untuk mendeteksi secara berkala apakah instance masih sehat, dan otomatis mengeluarkan atau mengganti instance yang crash.
