@@ -1,7 +1,13 @@
 # Jurnal Proses — Tugas 10
 
 ## Setup Nginx & multi-instance
-- Kendala saat konfigurasi upstream: Awalnya sempat terjadi error saat menjalankan docker compose up karena posisi terminal masih di folder root, belum masuk ke folder tugas-10-arsitektur-cloud-skalabel. Selain itu sempat ada kesalahan tanda kutip pada self.send_header di app/app.py. Setelah diperbaiki dan blok upstream app_backend (app1:8000, app2:8000, app3:8000) diaktifkan di nginx/nginx.conf, keempat container (app1, app2, app3, nginx) berjalan normal. Hasil pengujian 6 request beruntun ke http://localhost:8080/ menunjukkan beban terbagi rata secara round-robin (app1, app2, app3, app1, app2, app3).
+Pada tahap awal sempat terjadi error saat menjalankan `docker compose up` karena terminal masih berada di folder root repository. Selain itu, terdapat kesalahan tanda kutip pada `self.send_header` di `app/app.py`. Setelah konfigurasi diperbaiki, Nginx menggunakan blok `upstream app_backend` yang berisi `app1:8000`, `app2:8000`, dan `app3:8000`. Docker Compose menggunakan nama service sebagai hostname dalam jaringan internal Docker. Nginx menerima request melalui port 8080 pada host dan meneruskannya ke salah satu instance aplikasi pada port 8000.
+
+Hasil `docker compose ps` menunjukkan ketiga instance aplikasi dan Nginx berstatus Up. Pengujian dengan enam request berturut-turut menggunakan `curl.exe` menghasilkan urutan app1, app2, app3, app1, app2, app3. Hasil tersebut menunjukkan bahwa mekanisme round-robin berjalan.
+
+Bukti: [Setup Nginx dan round-robin](bukti/setup_nginx_round_robin.png).
+
+Catatan pemeriksaan repository: ditemukan kesalahan pada deklarasi `body` di `app/app.py` (`body:` seharusnya `body =`). Perbaikan diperlukan agar versi yang tersimpan di repository dapat dijalankan ulang. Hasil pengujian terdahulu berasal dari screenshot kelompok.
 
 ## Hasil Load Test Horizontal (3 instance)
 - Distribusi request per instance: ...
