@@ -24,7 +24,22 @@ Seluruh request berhasil ditangani tanpa error dengan waktu total eksekusi 0,82 
 Bukti: [Load test horizontal](bukti/Screenshot%202026-12-01%20132803.png).
 
 ## Hasil Setelah Scale-up (4 instance)
-- Distribusi request per instance: ...
+Kapasitas aplikasi ditambah secara manual dengan menambahkan service `app4` pada `docker-compose.yml` dan `server app4:8000;` pada blok upstream Nginx. Setelah menjalankan kembali Docker Compose, empat instance aplikasi dan satu container Nginx berstatus Up.
+
+Bukti: [Build empat instance](bukti/Screenshot%202026-12-01%20133049.png) dan [Status lima container](bukti/Screenshot%202026-12-01%20133515.png).
+
+Pengujian distribusi menggunakan 300 request dan concurrency 30 perlu dilengkapi karena screenshot yang tersedia belum memuat output load test empat instance.
+
+| Instance | Jumlah request |
+|---|---:|
+| app1 | Belum tercatat |
+| app2 | Belum tercatat |
+| app3 | Belum tercatat |
+| app4 | Belum tercatat |
+| Error | Belum tercatat |
+| Waktu total | Belum tercatat |
+
+Secara teori, round-robin dengan empat backend yang sehat akan membagi beban mendekati 25% per instance. Angka tersebut merupakan perkiraan, bukan hasil pengujian.
 
 ## Hasil Vertical Scaling (1 instance besar)
 - Latensi/kegagalan dibanding horizontal: ...
