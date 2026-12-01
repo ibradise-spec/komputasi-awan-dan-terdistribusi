@@ -42,7 +42,20 @@ Pengujian distribusi menggunakan 300 request dan concurrency 30 perlu dilengkapi
 Secara teori, round-robin dengan empat backend yang sehat akan membagi beban mendekati 25% per instance. Angka tersebut merupakan perkiraan, bukan hasil pengujian.
 
 ## Hasil Vertical Scaling (1 instance besar)
-- Latensi/kegagalan dibanding horizontal: ...
+Pada skenario vertical scaling, pengujian dilakukan dengan satu instance bernama `app-vertical`. Beban pengujian tetap menggunakan 300 request dengan concurrency 30.
+
+| Parameter | Horizontal (3 instance) | Vertical (1 instance) |
+|---|---:|---:|
+| Jumlah request | 300 | 300 |
+| Request per instance | 100 | 300 |
+| Waktu total eksekusi | 0,82 detik | 0,83 detik |
+| Error | 0 | 0 |
+
+Selisih waktu total eksekusi hanya 0,01 detik. Kedua skenario memiliki hasil yang hampir sama karena aplikasi menggunakan `ThreadingHTTPServer` dan `time.sleep(0.05)` untuk menyimulasikan beban. Operasi tersebut bukan beban komputasi CPU yang berat, sehingga hasil ini belum cukup untuk membuktikan bahwa horizontal scaling lebih cepat daripada vertical scaling. Horizontal scaling memiliki kelebihan berupa pembagian beban dan redundansi backend, sedangkan vertical scaling bergantung pada satu instance. Nginx sendiri tetap merupakan titik kegagalan tunggal pada simulasi ini.
+
+Waktu di atas merupakan durasi total load test, bukan latensi rata-rata per request. Batas CPU/RAM skenario vertical tidak terlihat pada screenshot output yang tersedia; konfirmasikan dari perintah atau bukti konfigurasi kelompok.
+
+Bukti: [Load test vertical](bukti/Screenshot%202026-12-01%20133824.png).
 
 ## Log Penggunaan AI (Level 2)
 
