@@ -7,7 +7,10 @@
 
 
 ## Kendala saat build/run
-- ...
+| Kendala | Solusi |
+|---|---|
+| Perbedaan format line ending Windows (CRLF) dan Linux (LF). | Menggunakan perintah `sed` pada Dockerfile untuk menghilangkan karakter carriage return. |
+
 
 ## Bukti otomasi berjalan
 
