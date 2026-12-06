@@ -1,16 +1,13 @@
 #!/bin/bash
 # Tugas 11 - Script Otomasi Perusahaan
-#
-# Pilih SATU skenario di bawah (atau buat versi kalian sendiri, jelaskan di README.md):
-#   1. Backup otomatis terjadwal
-#   2. Log rotation & cleanup
-#   3. Health check periodik
-#
-# Skeleton ini memberi kerangka umum. Isi TODO sesuai skenario pilihan kelompok.
+# Skenario: Backup otomatis terjadwal (cron + rsync) dengan retensi 5 backup terakhir.
 
 set -euo pipefail
 
 LOG_FILE="/opt/provision/provision.log"
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+KEEP=5
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
@@ -18,33 +15,56 @@ log() {
 
 log "Provisioning dimulai - simulasi VM baru menyala"
 
-# TODO 1: implementasikan skenario otomasi yang kalian pilih di sini.
-# Contoh skenario Backup:
-#   SOURCE_DIR="/data/penting"
-#   BACKUP_DIR="/data/backup"
-#   mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
-#   cp -r "$SOURCE_DIR"/* "$BACKUP_DIR/backup-$(date +%Y%m%d-%H%M%S)/" 2>/dev/null || true
-#   log "Backup selesai ke $BACKUP_DIR"
-#
-# Contoh skenario Log Rotation:
-#   LOG_DIR="/var/log/aplikasi"
-#   find "$LOG_DIR" -type f -mtime +7 -exec rm {} \;
-#   log "Log lebih dari 7 hari dibersihkan"
-#
-# Contoh skenario Health Check:
-#   while true; do
-#     if ! curl -sf http://localhost:8000/health > /dev/null; then
-#       log "PERINGATAN: service tidak merespons!"
-#     else
-#       log "Service sehat"
-#     fi
-#     sleep 30
-#   done
+# 1. Siapkan folder dan data contoh
+mkdir -p "$SOURCE_DIR" "$BACKUP_DIR"
+if [ -z "$(ls -A "$SOURCE_DIR")" ]; then
+    echo "Data penting perusahaan FoodGo - dibuat $(date)" > "$SOURCE_DIR/laporan.txt"
+    echo "id,nama,harga" > "$SOURCE_DIR/menu.csv"
+    echo "1,Nasi Goreng,15000" >> "$SOURCE_DIR/menu.csv"
+    log "Data contoh dibuat di $SOURCE_DIR"
+fi
 
-log "TODO: implementasikan skenario otomasi yang dipilih kelompok"
+# 2. Buat script backup
+cat > /usr/local/bin/backup.sh <<'EOF'
+#!/bin/bash
+set -euo pipefail
+
+LOG_FILE="/opt/provision/provision.log"
+SOURCE_DIR="/data/penting"
+BACKUP_DIR="/data/backup"
+KEEP=5
+
+TS=$(date +%Y%m%d-%H%M%S)
+TARGET="$BACKUP_DIR/backup-$TS"
+
+rsync -a "$SOURCE_DIR/" "$TARGET/"
+echo "$(date '+%Y-%m-%d %H:%M:%S') - [BACKUP] Selesai: $TARGET" >> "$LOG_FILE"
+
+# Retensi: hapus backup lama, sisakan $KEEP terbaru
+cd "$BACKUP_DIR"
+OLD=$(ls -1dt backup-* | tail -n +$((KEEP + 1)) || true)
+if [ -n "$OLD" ]; then
+    echo "$OLD" | xargs rm -rf
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - [CLEANUP] Backup lama dihapus (sisa $KEEP)" >> "$LOG_FILE"
+fi
+EOF
+chmod +x /usr/local/bin/backup.sh
+log "Script backup terpasang di /usr/local/bin/backup.sh"
+
+# 3. Pasang jadwal cron
+echo "* * * * * root /usr/local/bin/backup.sh >> /var/log/backup-cron.log 2>&1" > /etc/cron.d/backup-job
+chmod 0644 /etc/cron.d/backup-job
+log "Jadwal cron terpasang: backup tiap 1 menit"
+
+# 4. Nyalakan cron daemon
+cron
+log "Cron daemon aktif"
+
+# 5. Backup pertama langsung jalan
+/usr/local/bin/backup.sh
+log "Backup pertama selesai, otomasi aktif"
 
 log "Provisioning selesai"
 
-# Jaga container tetap hidup agar bisa diamati (hapus baris ini jika skenario
-# kalian memang dimaksudkan untuk exit setelah selesai, mis. one-shot backup).
-tail -f /dev/null
+# Jaga container tetap hidup + tampilkan log live
+tail -F "$LOG_FILE"
