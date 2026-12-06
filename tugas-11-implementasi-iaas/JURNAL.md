@@ -77,4 +77,5 @@ Setelah pengamatan selama 76 detik, tidak terdapat folder backup baru. Pemeriksa
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
+| 7 Des 2026 | Gemini | Bagaimana poin-poin utama untuk membedakan IaaS vs PaaS/SaaS, perbedaan Docker container vs VM sungguhan, serta estimasi biaya AWS EC2 t2.micro/t3.micro jika keluar dari Free Tier? | AI menjelaskan pembagian tanggung jawab di IaaS (OS hingga skrip dikelola pengguna), konsep berbagi kernel pada container dibanding kernel terpisah pada VM, serta kisaran tarif On-Demand AWS EC2 t2.micro/t3.micro di us-east-1 dan ap-southeast-1 di luar biaya EBS/IPv4. | Saya menyesuaikan kerangka tersebut dengan skenario backup otomatis (cron + rsync) di provision.sh, mencocokkan bukti kernel container vs host dari folder bukti/, lalu menulis ulang seluruh analisis di README.md dengan bahasa sendiri. |
 | ... | ... | ... | ... | ... |
