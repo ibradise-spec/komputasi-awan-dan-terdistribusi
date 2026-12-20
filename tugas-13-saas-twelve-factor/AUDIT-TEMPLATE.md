@@ -25,11 +25,13 @@ urllib3==2.8.1
 ## Factor III — Config
 
 **Temuan 1:** DATABASE_URL (berisi username dan password), PAYMENT_API_KEY, dan URL endpoint payment gateway ditulis langsung di kode. Selain itu, print di blok utama menampilkan DATABASE_URL lengkap dengan password.
+
 **Perbaikan 1:** Memindahkan DATABASE_URL, PAYMENT_API_KEY, dan PAYMENT_GATEWAY_URL ke environment variable yang dibaca dengan os.environ["..."]. Di PowerShell, pengaturannya dilakukan sebelum menjalankan aplikasi (lihat bukti/06-jalan-dengan-env.png)
 
 Selain itu, baris print di blok utama diubah menjadi print("Menghubungkan ke database") agar tidak lagi mencetak DATABASE_URL beserta password ke stdout (lihat bukti/08-git-diff.png)
 
 **Temuan 2:** LOG_PATH = "/Users/developer-a/foodgo/logs/app.log" adalah path milik satu developer dan tidak ada di server lain.
+
 **Perbaikan 2:** LOG_PATH sekarang dibaca dari environment variable os.environ["LOG_PATH"]. Karena struktur direktori berbeda di tiap mesin dan server, path file log tidak boleh ditulis langsung di dalam kode. Saat dijalankan dengan $env:LOG_PATH="app.log", aplikasi tidak lagi gagal FileNotFoundError seperti pada bukti/01-error-logpath-hardcoded.png (lihat bukti/06-jalan-dengan-env.png)
 
 ## Ringkasan Perubahan di `fixed_app.py`
