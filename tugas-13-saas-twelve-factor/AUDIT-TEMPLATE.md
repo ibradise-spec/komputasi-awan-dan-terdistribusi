@@ -33,7 +33,7 @@ Selain itu, baris print di blok utama diubah menjadi print("Menghubungkan ke dat
 
 ## Ringkasan Perubahan di `fixed_app.py`
 
-- Berdasarkan bukti/08-git-diff.png:
+Berdasarkan bukti/08-git-diff.png:
 
 - Menambahkan import os dan menghapus komentar lama pada import requests.
 
