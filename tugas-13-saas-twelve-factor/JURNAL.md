@@ -4,7 +4,14 @@
 - Pelanggaran yang ditemukan pertama kali vs yang baru ketemu setelah diskusi ulang: ...
 
 ## Proses perbaikan
-- Kendala saat membuat `fixed_app.py`: ...
+- Beberapa kendala yang ditemukan berdasarkan dokumentasi pengujian:
+- Aplikasi gagal berjalan karena path log tidak tersedia pada komputer yang digunakan.
+- Library `requests` belum terpasang pada virtual environment.
+- Aplikasi menghasilkan `KeyError` ketika environment variable yang dibutuhkan belum diatur.
+
+Perbaikan dilakukan dengan memindahkan konfigurasi ke environment variable, membuat `requirements.txt`, dan memasang dependency pada virtual environment.
+
+Setelah konfigurasi dilengkapi, aplikasi berhasil dijalankan sebagaimana didokumentasikan pada folder `bukti/`.
 
 ## Log Penggunaan AI (Level 2)
 
