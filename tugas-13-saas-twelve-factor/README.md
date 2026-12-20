@@ -24,6 +24,16 @@ Tanpa memberi tahu semua jawabannya (kalian yang harus menemukan), berikut kateg
 - Dependency yang diimpor tapi tidak dicantumkan versinya di manapun (atau tidak ada `requirements.txt` sama sekali).
 - Asumsi path file lokal (mis. `/Users/nama-developer/...`) yang tidak akan ada di server lain.
 
+
+## Ringkasan Hasil Audit
+
+Berdasarkan audit terhadap `bad_app.py`, ditemukan pelanggaran terhadap tiga prinsip Twelve-Factor App, yaitu Codebase, Dependencies, dan Config. Permasalahan yang ditemukan meliputi konfigurasi yang bergantung pada lingkungan developer, dependency yang belum dideklarasikan, serta kredensial, endpoint, dan path log yang ditulis langsung dalam kode.
+
+Perbaikan dilakukan dengan memindahkan konfigurasi ke environment variable, menggunakan virtual environment, dan menambahkan `requirements.txt` dengan versi dependency yang terkunci.
+
+Hasil perbaikan disimpan dalam `app/fixed_app.py`, sedangkan `bad_app.py` tetap dipertahankan sebagai pembanding. Berdasarkan dokumentasi pengujian pada folder `bukti/`, aplikasi berhasil dijalankan setelah dependency terpasang dan environment variable dikonfigurasi.
+
+
 ## Struktur Submission
 
 ```
