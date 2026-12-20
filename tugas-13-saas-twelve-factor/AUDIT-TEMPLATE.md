@@ -5,6 +5,7 @@
 ## Factor I — Codebase
 
 **Temuan:** (1) kredensial yang dicommit tersimpan permanen di riwayat git. (2) karena config menempel di kode, satu codebase tidak bisa dipakai untuk banyak deploy (dev/staging/prod) tanpa mengedit kode. (3) path /Users/developer-a/... membuat kode hanya berjalan di mesin satu developer.
+
 **Perbaikan:** Semua nilai yang berbeda antar deploy (`DATABASE_URL`, `PAYMENT_API_KEY`, `PAYMENT_GATEWAY_URL`, dan `LOG_PATH`) tidak lagi ditulis di dalam kode, diambil dari environment variable saat runtime menggunakan os.environ["..."]. Dengan begitu, satu codebase yang sama dapat dipakai di dev, staging, maupun produksi tanpa mengedit kode (lihat bukti/06-jalan-dengan-env.png dan bukti/07-grep-kosong.png). Kredensial yang sudah telanjur ter-commit di bad_app.py (password database dan PAYMENT_API_KEY) wajib segera diganti karena riwayat git tetap menyimpannya secara permanen meskipun sudah dihapus dari fixed_app.py.
 
 ## Factor II — Dependencies
