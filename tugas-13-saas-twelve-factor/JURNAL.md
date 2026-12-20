@@ -2,6 +2,7 @@
 
 ## Proses audit
 Pada tahap awal audit, ditemukan sejumlah pelanggaran terhadap prinsip Twelve-Factor App pada `bad_app.py`. Pelanggaran tersebut meliputi penulisan kredensial dan endpoint secara langsung dalam kode program, penggunaan path log yang bergantung pada lingkungan pengembang, serta dependensi yang belum dideklarasikan secara eksplisit.
+
 Berdasarkan hasil pembahasan lebih lanjut, ditemukan bahwa konfigurasi yang ditulis secara langsung dalam kode program membatasi portabilitas aplikasi karena diperlukan perubahan kode ketika aplikasi dijalankan pada lingkungan yang berbeda. Selain itu, pencetakan DATABASE_URL pada terminal berpotensi mengungkap informasi kredensial. Penyimpanan kredensial dalam kode program juga menimbulkan risiko keamanan karena informasi tersebut dapat tetap tersimpan dalam riwayat Git meskipun telah dihapus pada versi perbaikan.
 
 ## Proses perbaikan
