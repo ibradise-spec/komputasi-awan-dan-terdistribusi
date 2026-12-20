@@ -11,7 +11,6 @@
 
 Perbaikan dilakukan dengan memindahkan konfigurasi ke environment variable, membuat `requirements.txt`, dan memasang dependency pada virtual environment.
 
-Setelah konfigurasi dilengkapi, aplikasi berhasil dijalankan sebagaimana didokumentasikan pada folder `bukti/`.
 
 ## Log Penggunaan AI (Level 2)
 
