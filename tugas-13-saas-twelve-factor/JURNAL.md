@@ -18,4 +18,5 @@ Perbaikan dilakukan dengan memindahkan konfigurasi ke environment variable, memb
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| 20/12/2026 | ChatGPT | Apa perbedaan Factor I, II, dan III dalam Twelve-Factor App? | Menjelaskan konsep Codebase, Dependencies, dan Config. | Konsep tersebut dijadikan acuan untuk mengelompokkan temuan dalam laporan audit. |
+| 20/12/2026 | ChatGPT | Apa manfaat penggunaan environment variable? | Menjelaskan pemisahan konfigurasi dari source code. | Konsep tersebut diterapkan melalui penggunaan `os.environ` pada `fixed_app.py`. |
