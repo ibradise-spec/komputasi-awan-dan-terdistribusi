@@ -8,9 +8,9 @@
 
 
 ## Link aplikasi aktif
-- Halaman utama: https://paradise.pythonanywhere.com
-- Endpoint health check: https://paradise.pythonanywhere.com/health
-
+- Endpoint utama: https://paradise.pythonanywhere.com
+- Health check: https://paradise.pythonanywhere.com/health
+  
 ## Log Penggunaan AI (Level 2)
 
 > Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
