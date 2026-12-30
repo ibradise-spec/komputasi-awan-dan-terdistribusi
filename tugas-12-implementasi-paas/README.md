@@ -63,9 +63,9 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
    | https://paradise.pythonanywhere.com | Info layanan, nama kelompok, dan waktu server (UTC) |
    | https://paradise.pythonanywhere.com/health | Status kesehatan aplikasi |
 
-   ![Halaman utama](bukti/PythonAnywhere_Web_Test.png)
+   Halaman utama (bukti/PythonAnywhere_Web_Test.png)
 
-   ![Endpoint health](bukti/PythonAnywhere_Web_Health_Test.png)
+   Endpoint health (bukti/PythonAnywhere_Web_Health_Test.png)
 
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 
