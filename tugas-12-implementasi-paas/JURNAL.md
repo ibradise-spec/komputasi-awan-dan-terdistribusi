@@ -6,8 +6,6 @@
 ## Kendala saat deploy
 - Error build/start yang ditemui dan cara mengatasinya: Pada awalnya, kelompok mencoba melakukan deployment menggunakan Render. Namun, proses tersebut terkendala permintaan verifikasi kartu pembayaran sehingga deployment melalui Render tidak dilanjutkan. Untuk mengatasi kendala tersebut, kelompok beralih ke PythonAnywhere dan melakukan konfigurasi aplikasi pada platform tersebut. Setelah konfigurasi selesai, aplikasi berhasil dijalankan dan kedua endpoint dapat diakses melalui URL publik.
 
-- [Bukti kendala pada Render](bukti/Render%20Card%20Require.png)
-- [Bukti konfigurasi pada PythonAnywhere](bukti/PythonAnywhere%20Code%20Setup.png)
 
 ## Link aplikasi aktif
 - Halaman utama: https://paradise.pythonanywhere.com
