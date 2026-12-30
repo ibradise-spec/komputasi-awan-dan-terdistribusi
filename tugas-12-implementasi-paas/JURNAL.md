@@ -18,3 +18,5 @@
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
 | ... | ... | ... | ... | ... |
+|29/12/2026|Chat Gpt|Apa fungsi WSGI dalam deployment aplikasi Flask pada PythonAnywhere?|WSGI menghubungkan server web dengan aplikasi Flask sehingga aplikasi dapat menerima permintaan HTTP|
+|29/12/2026|Chat Gpt|Bagaimana cara menentukan platform PaaS yang sesuai untuk aplikasi Flask sederhana tanpa biaya tambahan?|Mempertimbangkan dukungan Python, paket gratis, kemudahan deployment, dan ketersediaan URL publik|
